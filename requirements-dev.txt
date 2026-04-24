@@ -1,0 +1,7 @@
+# Dev / test dependencies
+# Install with: pip install -r requirements.txt -r requirements-dev.txt
+-r requirements.txt
+ruff>=0.8.0
+databricks-mcp
+pytest
+requests

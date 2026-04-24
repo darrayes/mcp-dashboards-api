@@ -1,0 +1,5 @@
+command: ["uv", "run", "custom-mcp-server"]
+permissions:
+  - permission: user-authorization
+    scopes:
+      - user-identity

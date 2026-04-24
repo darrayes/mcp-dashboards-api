@@ -1,0 +1,13 @@
+# Core runtime dependencies
+# Keep in sync with [project.dependencies] in pyproject.toml
+fastapi>=0.115.12
+fastmcp>=2.12.5
+uvicorn>=0.34.2
+databricks-sdk>=0.60.0
+pydantic>=2
+httpx>=0.25.0
+python-dotenv>=1.0.0
+mcp[cli]>=1.14.0
+
+# Dev / test dependencies (install with: pip install -r requirements.txt -r requirements-dev.txt)
+# Or use: uv sync --group dev
