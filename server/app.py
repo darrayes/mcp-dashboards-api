@@ -17,9 +17,10 @@ over HTTP using the MCP protocol standard.
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastmcp import FastMCP
 
+from .config import Config
 from .tools import load_tools
 from .utils import header_store
 
@@ -78,4 +79,34 @@ combined_app = FastAPI(
 async def capture_headers(request: Request, call_next):
     """Middleware to capture request headers for authentication"""
     header_store.set(dict(request.headers))
+    return await call_next(request)
+
+
+@combined_app.middleware("http")
+async def bearer_auth(request: Request, call_next):
+    """
+    Middleware to enforce bearer token authentication on all MCP routes.
+    The root path '/' is excluded to allow health checks without credentials.
+    """
+    expected_token = Config.MCP_BEARER_TOKEN
+
+    # Skip auth on health/root endpoint
+    if request.url.path == "/":
+        return await call_next(request)
+
+    # If no token is configured, block all non-health traffic
+    if not expected_token:
+        return JSONResponse(
+            status_code=503,
+            content={"error": "Server misconfigured: MCP_BEARER_TOKEN is not set"},
+        )
+
+    auth_header = request.headers.get("Authorization", "")
+    if not auth_header.startswith("Bearer ") or auth_header[7:] != expected_token:
+        return JSONResponse(
+            status_code=401,
+            content={"error": "Unauthorized: valid Bearer token required"},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
     return await call_next(request)

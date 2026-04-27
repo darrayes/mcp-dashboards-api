@@ -1,13 +1,10 @@
-"""
-Configuration for the Dashboard MCP Server.
-"""
-
 import os
 
 
 class Config:
     BASE_URL = os.getenv("DASHBOARD_API_BASE_URL", "https://api.cognax.ai/api")
     TIMEOUT = 30.0
+    MCP_BEARER_TOKEN = os.getenv("MCP_BEARER_TOKEN")
 
     @staticmethod
     def get_auth_headers():
